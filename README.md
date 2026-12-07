@@ -18,7 +18,8 @@
 | E-vel (m/s) | < 1.20 | 1.20–1.50 | > 1.50 | – |
 
 - 총점: Mild 3–4, Moderate 5–6, Severe 7–10, Late-stage 11
-- LVIDDn = LVIDd(cm) / 체중(kg)^0.294, 값은 소수점 둘째 자리로 반올림해 비교
+- LVIDDn 입력 방식 선택: **LVIDd + 체중**(자동 계산, LVIDDn = LVIDd(cm) / 체중(kg)^0.294) 또는 **LVIDDn 직접 입력**
+- 각 값은 소수점 둘째 자리로 반올림해 비교
 - ACVIM B2 + Severe → "Advanced B2" (논문 제안)
 
 ## 테스트
@@ -26,6 +27,7 @@
 node test/gen_cases.js        # 100개 입력 생성 (경계값 12개 포함, 고정 시드)
 node test/run_app_vs_ref.js   # 앱 vs 논문 기준표 독립 구현
 node test/compare.js          # + tistory 계산기 결과(test/tistory_results.json) 비교 → test/test_report.csv
+node test/run_direct_lviddn.js # LVIDDn 직접 입력 100회 → test/test_report_lviddn_direct.csv
 ```
-결과: 논문 기준표 100/100 일치. tistory 계산기와는 98/100 일치. 다른 2건은 경계값 처리 차이입니다.
+결과: 논문 기준표 100/100 일치 (LVIDDn 직접 입력도 100/100). tistory 계산기와는 98/100 일치. 다른 2건은 경계값 처리 차이입니다.
 (tistory는 1.70, 1.20 같은 경계값을 낮은 점수로, LVIDDn 2.301처럼 반올림하면 2.30이 되는 값을 높은 점수로 처리)

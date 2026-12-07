@@ -37,15 +37,21 @@
   }
 
   /**
-   * @param {object} p {weightKg, lvidd, lviddUnit:'cm'|'mm', laAo, eVel, stage:''|'B1'|'B2'}
+   * @param {object} p {weightKg, lvidd, lviddUnit:'cm'|'mm', lviddnDirect, laAo, eVel, stage:''|'B1'|'B2'}
+   *   Give either lviddnDirect (LVIDDn entered directly), or weightKg + lvidd.
    * @returns {object|null} null when any input is missing/invalid
    */
   function mineScore2(p) {
-    const w = num(p.weightKg), la = num(p.laAo), e = num(p.eVel);
-    let l = num(p.lvidd);
-    if (p.lviddUnit === 'mm') l = l / 10;
-    if (!(w > 0) || !(l > 0) || !(la > 0) || !(e > 0)) return null;
-    const n = lviddn(l, w);
+    const la = num(p.laAo), e = num(p.eVel);
+    let n;
+    if (p.lviddnDirect !== undefined && p.lviddnDirect !== null && p.lviddnDirect !== '') {
+      n = num(p.lviddnDirect);                       // LVIDDn entered directly
+    } else {
+      let l = num(p.lvidd);                          // LVIDd + body weight
+      if (p.lviddUnit === 'mm') l = l / 10;
+      n = lviddn(l, p.weightKg);
+    }
+    if (!(n > 0) || !(la > 0) || !(e > 0)) return null;
     const s = { laAo: scoreLaAo(la), lviddn: scoreLviddn(n), eVel: scoreEvel(e) };
     const total = s.laAo + s.lviddn + s.eVel;
     const sev = severity(total);
