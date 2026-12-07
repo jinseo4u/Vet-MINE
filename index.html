@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MINE Score 2</title>
+<style>
+  :root {
+    --bg: #f5f6fa; --card: #fff; --ink: #1c2333; --muted: #5d6578; --line: #dde1ea;
+    --brand: #8a1c3c; --brand-soft: #f6e8ec;
+    --mild: #2e7d4f; --mild-bg: #e6f3eb; --mod: #a86b00; --mod-bg: #fdf3dd;
+    --sev: #c2410c; --sev-bg: #fdebe2; --late: #9f1239; --late-bg: #fbe4ea;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+         background: var(--bg); color: var(--ink); line-height: 1.55; }
+  header { background: var(--brand); color: #fff; }
+  .bar { max-width: 980px; margin: 0 auto; padding: 14px 20px; font-weight: 700; font-size: 1.15rem; }
+  main { max-width: 980px; margin: 0 auto; padding: 26px 20px 60px; }
+  h1 { font-size: 1.9rem; margin: 0 0 6px; }
+  .lead { color: var(--muted); margin: 0 0 22px; max-width: 72ch; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 18px; align-items: start; }
+  @media (max-width: 760px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .card h2 { font-size: 1.1rem; margin: 0 0 16px; }
+  .field { margin-bottom: 14px; }
+  label { display: block; font-weight: 600; font-size: .95rem; margin-bottom: 6px; }
+  label small { color: var(--muted); font-weight: 400; }
+  input, select { width: 100%; font-size: 1.1rem; padding: 10px 12px; border: 1px solid var(--line);
+                  border-radius: 8px; background: #fff; color: var(--ink); min-height: 46px; }
+  input:focus, select:focus { outline: 2px solid var(--brand); border-color: var(--brand); }
+  .row { display: flex; gap: 8px; }
+  .row input { flex: 1; }
+  .unit { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; flex: none; }
+  .unit button { border: 0; background: #fff; padding: 0 14px; font-size: 1rem; cursor: pointer; color: var(--muted); min-height: 46px; }
+  .unit button.on { background: var(--brand); color: #fff; font-weight: 700; }
+  .btns { display: flex; gap: 8px; margin-top: 6px; }
+  .btn { flex: 1; min-height: 44px; border-radius: 8px; border: 1px solid var(--line); background: #fff;
+         font-size: .95rem; cursor: pointer; color: var(--ink); }
+  .btn:hover { border-color: var(--brand); color: var(--brand); }
+  .err { color: var(--sev); font-size: .88rem; margin-top: 4px; min-height: 1em; }
+
+  .result { border-radius: 12px; padding: 18px; text-align: center; background: #eef0f5; transition: background .2s; }
+  .result .lbl { font-size: .9rem; color: var(--muted); }
+  .result .total { font-size: 3.2rem; font-weight: 800; line-height: 1.1; }
+  .result .sev { font-size: 1.5rem; font-weight: 700; }
+  .result .sub { font-size: .9rem; margin-top: 6px; color: var(--muted); }
+  .result.Mild { background: var(--mild-bg); color: var(--mild); }
+  .result.Moderate { background: var(--mod-bg); color: var(--mod); }
+  .result.Severe { background: var(--sev-bg); color: var(--sev); }
+  .result.Late-stage { background: var(--late-bg); color: var(--late); }
+  .badge { display: inline-block; margin-top: 8px; background: var(--late); color: #fff; border-radius: 6px;
+           padding: 3px 10px; font-weight: 700; font-size: .9rem; }
+
+  .scale { display: grid; grid-template-columns: 2fr 2fr 4fr 1fr; gap: 3px; margin: 16px 0 4px; }
+  .scale div { height: 10px; border-radius: 3px; opacity: .35; }
+  .scale div.on { opacity: 1; }
+  .scale-l { display: grid; grid-template-columns: 2fr 2fr 4fr 1fr; gap: 3px; font-size: .78rem; color: var(--muted); text-align: center; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: .95rem; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { font-size: .82rem; color: var(--muted); font-weight: 600; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  td.pt { text-align: center; font-weight: 700; }
+  th.pt { text-align: center; }
+  .ref { margin-top: 18px; }
+  .ref table td, .ref table th { text-align: center; }
+  .ref table td:first-child, .ref table th:first-child { text-align: left; }
+  .tbl-scroll { overflow-x: auto; }
+  .note { font-size: .88rem; color: var(--muted); margin-top: 14px; }
+  .src { font-size: .85rem; color: var(--muted); margin-top: 22px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .src a { color: var(--brand); }
+</style>
+</head>
+<body>
+<header><div class="bar">♥ Vet-MINE</div></header>
+<main>
+  <h1>MINE Score 2</h1>
+  <p class="lead">개 점액성 승모판 질환(MMVD)의 중증도를 심초음파 값 3가지(LA/Ao, LVIDDn, E파 속도)로 점수화해
+    Mild · Moderate · Severe · Late-stage로 분류합니다. 체중과 LVIDd를 넣으면 LVIDDn은 자동으로 계산됩니다.</p>
+
+  <div class="layout">
+    <div class="card">
+      <h2>심초음파 측정값 입력</h2>
+      <div class="field">
+        <label for="bw">Body Weight <small>(kg)</small></label>
+        <input id="bw" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 7.9">
+      </div>
+      <div class="field">
+        <label for="lvidd">LVIDd <small>(좌심실 이완기말 내경)</small></label>
+        <div class="row">
+          <input id="lvidd" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 3.5">
+          <div class="unit" role="group" aria-label="LVIDd 단위">
+            <button type="button" data-unit="cm" class="on">cm</button>
+            <button type="button" data-unit="mm">mm</button>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="laao">LA/Ao <small>(좌심방/대동맥 비)</small></label>
+        <input id="laao" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 1.8">
+      </div>
+      <div class="field">
+        <label for="evel">E-vel <small>(E파 최고 속도, m/s)</small></label>
+        <input id="evel" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 1.3">
+      </div>
+      <div class="field">
+        <label for="stage">ACVIM Stage <small>(선택 — Advanced B2 판정용)</small></label>
+        <select id="stage">
+          <option value="">선택 안 함</option>
+          <option value="B1">B1</option>
+          <option value="B2">B2</option>
+        </select>
+      </div>
+      <div class="err" id="err"></div>
+      <div class="btns">
+        <button type="button" class="btn" id="sample">예시 값 넣기</button>
+        <button type="button" class="btn" id="reset">초기화</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>결과</h2>
+      <div class="result" id="result">
+        <div class="lbl">Total Score</div>
+        <div class="total" id="total">–</div>
+        <div class="sev" id="sev">값을 모두 입력하세요</div>
+        <div class="sub" id="days"></div>
+        <div id="adv"></div>
+      </div>
+      <div class="scale" id="scale">
+        <div style="background:var(--mild)"></div><div style="background:var(--mod)"></div>
+        <div style="background:var(--sev)"></div><div style="background:var(--late)"></div>
+      </div>
+      <div class="scale-l"><span>Mild 3–4</span><span>Moderate 5–6</span><span>Severe 7–10</span><span>11</span></div>
+
+      <table>
+        <thead><tr><th>항목</th><th class="n">값</th><th class="pt">점수</th></tr></thead>
+        <tbody>
+          <tr><td>LVIDDn</td><td class="n" id="v-lviddn">–</td><td class="pt" id="p-lviddn">–</td></tr>
+          <tr><td>LA/Ao</td><td class="n" id="v-laao">–</td><td class="pt" id="p-laao">–</td></tr>
+          <tr><td>E-vel (m/s)</td><td class="n" id="v-evel">–</td><td class="pt" id="p-evel">–</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card ref">
+    <h2>MINE Score 2 채점 기준</h2>
+    <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>항목</th><th>1점</th><th>2점</th><th>3점</th><th>4점</th></tr></thead>
+        <tbody>
+          <tr><td>LA/Ao</td><td>&lt; 1.70</td><td>1.70–1.90</td><td>1.91–2.50</td><td>&gt; 2.50</td></tr>
+          <tr><td>LVIDDn</td><td>&lt; 1.70</td><td>1.70–2.00</td><td>2.01–2.30</td><td>&gt; 2.30</td></tr>
+          <tr><td>E-vel (m/s)</td><td>&lt; 1.20</td><td>1.20–1.50</td><td>&gt; 1.50</td><td>–</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">총점: Mild 3–4 · Moderate 5–6 · Severe 7–10 · Late-stage 11.
+      LVIDDn = LVIDd(cm) ÷ 체중(kg)<sup>0.294</sup>. 각 값은 소수점 둘째 자리로 반올림해 기준과 비교합니다.
+      심장 이벤트까지의 중앙 기간: Mild 2604일, Moderate 1216일, Severe 718일 (논문 코호트 기준).
+      ACVIM B2이면서 Severe인 경우를 논문에서는 "Advanced B2"로 정의할 것을 제안합니다.</p>
+    <p class="src">출처: Vezzosi T, Grosso G, et al. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12385127" target="_blank" rel="noopener">Risk Stratification Using Mitral INsufficiency Echocardiographic Score 2 in Dogs With Preclinical Mitral Valve Disease</a>. J Vet Intern Med. 2025;39:e70215.
+      이 계산기는 진료 보조용이며 임상 판단을 대신하지 않습니다.</p>
+  </div>
+</main>
+
+<script src="mine.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const ids = ['bw', 'lvidd', 'laao', 'evel'];
+  let unit = 'cm';
+
+  document.querySelectorAll('.unit button').forEach((b) => b.addEventListener('click', () => {
+    unit = b.dataset.unit;
+    document.querySelectorAll('.unit button').forEach((x) => x.classList.toggle('on', x === b));
+    $('lvidd').placeholder = unit === 'cm' ? '예: 3.5' : '예: 35';
+    update();
+  }));
+
+  function clear() {
+    $('result').className = 'result';
+    $('total').textContent = '–';
+    $('sev').textContent = '값을 모두 입력하세요';
+    $('days').textContent = ''; $('adv').innerHTML = '';
+    ['lviddn', 'laao', 'evel'].forEach((k) => { $('v-' + k).textContent = '–'; $('p-' + k).textContent = '–'; });
+    document.querySelectorAll('#scale div').forEach((d) => d.classList.remove('on'));
+  }
+
+  function update() {
+    const vals = Object.fromEntries(ids.map((k) => [k, $(k).value.trim()]));
+    const bad = ids.filter((k) => vals[k] !== '' && !(parseFloat(vals[k]) > 0));
+    $('err').textContent = bad.length ? '0보다 큰 숫자를 입력하세요.' : '';
+    if (unit === 'cm' && parseFloat(vals.lvidd) > 15) $('err').textContent = 'LVIDd 값이 커 보입니다. mm 단위라면 단위를 mm로 바꾸세요.';
+
+    // partial display: LVIDDn as soon as BW + LVIDd exist
+    const r = Mine2.mineScore2({ weightKg: vals.bw, lvidd: vals.lvidd, lviddUnit: unit, laAo: vals.laao, eVel: vals.evel, stage: $('stage').value });
+    if (!r) {
+      clear();
+      const l = parseFloat(vals.lvidd) / (unit === 'mm' ? 10 : 1);
+      const n = Mine2.lviddn(l, vals.bw);
+      if (!Number.isNaN(n)) { $('v-lviddn').textContent = n.toFixed(2); $('p-lviddn').textContent = Mine2.scoreLviddn(n); }
+      if (parseFloat(vals.laao) > 0) { $('v-laao').textContent = parseFloat(vals.laao).toFixed(2); $('p-laao').textContent = Mine2.scoreLaAo(vals.laao); }
+      if (parseFloat(vals.evel) > 0) { $('v-evel').textContent = parseFloat(vals.evel).toFixed(2); $('p-evel').textContent = Mine2.scoreEvel(vals.evel); }
+      return;
+    }
+    $('result').className = 'result ' + r.severity;
+    $('total').textContent = r.total;
+    $('sev').textContent = r.severity;
+    const d = Mine2.MEDIAN_DAYS[r.severity];
+    $('days').textContent = d ? '심장 이벤트까지 중앙 기간 약 ' + d.toLocaleString() + '일 (논문 코호트)' : '논문 코호트에 해당 사례 없음';
+    $('adv').innerHTML = r.advancedB2 ? '<span class="badge">Advanced B2</span>' : '';
+    $('v-lviddn').textContent = r.lviddnRounded.toFixed(2); $('p-lviddn').textContent = r.scores.lviddn;
+    $('v-laao').textContent = parseFloat(vals.laao).toFixed(2); $('p-laao').textContent = r.scores.laAo;
+    $('v-evel').textContent = parseFloat(vals.evel).toFixed(2); $('p-evel').textContent = r.scores.eVel;
+    const idx = ['Mild', 'Moderate', 'Severe', 'Late-stage'].indexOf(r.severity);
+    document.querySelectorAll('#scale div').forEach((el, i) => el.classList.toggle('on', i === idx));
+  }
+
+  ids.forEach((k) => $(k).addEventListener('input', update));
+  $('stage').addEventListener('change', update);
+  $('sample').addEventListener('click', () => {
+    $('bw').value = '7.9'; $('lvidd').value = unit === 'cm' ? '3.5' : '35'; $('laao').value = '1.8'; $('evel').value = '1.3';
+    update();
+  });
+  $('reset').addEventListener('click', () => { ids.forEach((k) => { $(k).value = ''; }); $('stage').value = ''; $('err').textContent = ''; clear(); });
+  clear();
+}
+</script>
+</body>
+</html>
