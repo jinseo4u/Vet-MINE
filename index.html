@@ -15,7 +15,11 @@
   body { margin: 0; font-family: -apple-system, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
          background: var(--bg); color: var(--ink); line-height: 1.55; }
   header { background: var(--brand); color: #fff; }
-  .bar { max-width: 980px; margin: 0 auto; padding: 14px 20px; font-weight: 700; font-size: 1.15rem; }
+  .bar { max-width: 980px; margin: 0 auto; padding: 14px 20px; font-weight: 700; font-size: 1.15rem;
+         display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .bar a.root { color: #fff; text-decoration: none; font-weight: 500; font-size: .9rem; padding: 6px 10px;
+                border-radius: 6px; border: 1px solid rgba(255,255,255,.45); white-space: nowrap; }
+  .bar a.root:hover { background: rgba(255,255,255,.18); }
   main { max-width: 980px; margin: 0 auto; padding: 26px 20px 60px; }
   h1 { font-size: 1.9rem; margin: 0 0 6px; }
   .lead { color: var(--muted); margin: 0 0 22px; max-width: 72ch; }
@@ -73,7 +77,7 @@
 </style>
 </head>
 <body>
-<header><div class="bar">♥ Vet-MINE</div></header>
+<header><div class="bar"><a class="root" href="https://jinseo4u.github.io/vet/">← Vet Apps</a><span>♥ Vet-MINE</span></div></header>
 <main>
   <h1>MINE Score 2</h1>
   <p class="lead">개 점액성 승모판 질환(MMVD)의 중증도를 심초음파 값 3가지(LA/Ao, LVIDDn, E파 속도)로 점수화해
